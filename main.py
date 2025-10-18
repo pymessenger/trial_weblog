@@ -2,7 +2,8 @@ from datetime import date
 from flask import Flask, abort, render_template, redirect, url_for, flash, request
 from flask_bootstrap import Bootstrap5
 from flask_ckeditor import CKEditor
-from flask_gravatar import Gravatar
+import hashlib
+from urllib.parse import urlencode
 from flask_login import UserMixin, login_user, LoginManager, current_user, logout_user
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import relationship, DeclarativeBase, Mapped, mapped_column
@@ -34,14 +35,14 @@ def load_user(user_id):
 
 
 # For adding profile images to the comment section
-gravatar = Gravatar(app,
-                    size=100,
-                    rating='g',
-                    default='retro',
-                    force_default=False,
-                    force_lower=False,
-                    use_ssl=False,
-                    base_url=None)
+def gravatar_url(email, size=100, default="retro"):
+    email_hash = hashlib.md5(email.strip().lower().encode("utf-8")).hexdigest()
+    query = urlencode({"d": default, "s": str(size)})
+    return f"https://www.gravatar.com/avatar/{email_hash}?{query}"
+
+@app.template_global()
+def gravatar_url_template(email, size=100, default="retro"):
+    return gravatar_url(email, size=size, default=default)
 
 # CREATE DATABASE
 class Base(DeclarativeBase):
