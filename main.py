@@ -12,7 +12,8 @@ from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 from forms import CreatePostForm, RegisterForm, LoginForm, CommentForm
 # Optional: add contact me email functionality (Day 60)
-import smtplib
+# import smtplib
+import requests
 import os
 from dotenv import load_dotenv
 
@@ -269,8 +270,8 @@ def about():
 # DON'T put your email and password here directly! The code will be visible when you upload to Github.
 # Use environment variables instead (Day 35)
 
-MAIL_ADDRESS = os.environ.get("MY_EMAIL")
-MAIL_APP_PW = os.environ.get("EMAIL_PASSWORD")
+# MAIL_ADDRESS = os.environ.get("MY_EMAIL")
+# MAIL_APP_PW = os.environ.get("EMAIL_PASSWORD")
 
 @app.route("/contact", methods=["GET", "POST"])
 def contact():
@@ -282,10 +283,29 @@ def contact():
 
 
 def send_email(name, email, phone, message):
-    email_message = f"Subject:New Message\n\nName: {name}\nEmail: {email}\nPhone: {phone}\nMessage:{message}"
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as connection:
-        connection.login(MAIL_ADDRESS, MAIL_APP_PW)
-        connection.sendmail(MAIL_ADDRESS, MAIL_ADDRESS, email_message)
+    # email_message = f"Subject:New Message\n\nName: {name}\nEmail: {email}\nPhone: {phone}\nMessage:{message}"
+    resend_api_key = os.environ.get("RESEND_API_KEY")
+    your_email = os.environ.get("MY_EMAIL")
+
+    url = "https://api.resend.com/emails"
+    headers = {
+        "Authorization": f"Bearer {resend_api_key}",
+        "Content-Type": "application/json"
+    }
+
+    data = {
+        "from": f"{name} <onboarding@resend.dev>",  # use Resend sandbox sender
+        "to": [your_email],
+        "subject": f"New message from {name}",
+        "text": f"Name: {name}\nEmail: {email}\nPhone: {phone}\n\nMessage:\n{message}"
+    }
+
+    response = requests.post(url, headers=headers, json=data)
+    response.raise_for_status()
+
+    # with smtplib.SMTP_SSL("smtp.gmail.com", 465) as connection:
+    #     connection.login(MAIL_ADDRESS, MAIL_APP_PW)
+    #     connection.sendmail(MAIL_ADDRESS, MAIL_ADDRESS, email_message)
 
 
 if __name__ == "__main__":
