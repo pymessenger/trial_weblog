@@ -11,8 +11,6 @@ from sqlalchemy import Integer, String, Text
 from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 from forms import CreatePostForm, RegisterForm, LoginForm, CommentForm
-# Optional: add contact me email functionality (Day 60)
-# import smtplib
 import requests
 import os
 from dotenv import load_dotenv
@@ -262,16 +260,6 @@ def about():
     return render_template("about.html", current_user=current_user)
 
 
-# @app.route("/contact", methods=["GET", "POST"])
-# def contact():
-#     return render_template("contact.html", current_user=current_user)
-
-# Optional: You can include the email sending code from Day 60:
-# DON'T put your email and password here directly! The code will be visible when you upload to Github.
-# Use environment variables instead (Day 35)
-
-# MAIL_ADDRESS = os.environ.get("MY_EMAIL")
-# MAIL_APP_PW = os.environ.get("EMAIL_PASSWORD")
 
 @app.route("/contact", methods=["GET", "POST"])
 def contact():
@@ -303,9 +291,7 @@ def send_email(name, email, phone, message):
     response = requests.post(url, headers=headers, json=data)
     response.raise_for_status()
 
-    # with smtplib.SMTP_SSL("smtp.gmail.com", 465) as connection:
-    #     connection.login(MAIL_ADDRESS, MAIL_APP_PW)
-    #     connection.sendmail(MAIL_ADDRESS, MAIL_ADDRESS, email_message)
+   
 
 
 if __name__ == "__main__":
